@@ -10,6 +10,7 @@
     />
     <link rel="stylesheet" href="styles.css" />
     <script src="theme.js" defer></script>
+    <script src="certs.js" defer></script>
   </head>
 
   <body>
@@ -52,40 +53,44 @@
     <main class="container">
       <!-- Top Header Profile Section -->
       <header class="profile-header">
-        <img
-          src="assets/formal.png"
-          alt="Ralph Matthew Samonte"
-          class="profile-pic"
-        />
-        <div class="profile-info">
-          <h1 class="profile-name">
-            Ralph Matthew Samonte <span class="verified-badge">✔</span>
-          </h1>
-          <p class="profile-location">Lipa City, Batangas</p>
-          <p class="profile-role">
-            Aspiring Data Analyst \ Business Analytics Student \ Data Enthusiast
-          </p>
+        <div class="profile-intro">
+          <img
+            src="assets/formal.png"
+            alt="Ralph Matthew Samonte"
+            class="profile-pic"
+          />
+          <div class="profile-info">
+            <h1 class="profile-name">
+              Ralph Matthew Samonte <span class="verified-badge">✔</span>
+            </h1>
+            <p class="profile-location">Lipa City, Batangas</p>
+            <p class="profile-role">
+              Aspiring Data Analyst \ Business Analytics Student \ Data Enthusiast
+            </p>
 
-          <div class="profile-actions">
-            <a
-              href="mailto:ralphmatthew.samonte@example.com"
-              class="btn btn-primary"
-              >✉ Send Email</a
-            >
-            <a
-              href="https://github.com/RalphWreckeri2"
-              class="btn btn-secondary"
-              target="_blank"
-              >View GitHub</a
-            >
-            <a
-              href="assets/resume.pdf"
-              class="btn btn-secondary"
-              target="_blank"
-              >Download Resume</a
-            >
+            <div class="profile-actions">
+              <a
+                href="mailto:ralphmatthew.samonte@example.com"
+                class="btn btn-primary"
+                >✉ Send Email</a
+              >
+              <a
+                href="https://github.com/RalphWreckeri2"
+                class="btn btn-secondary"
+                target="_blank"
+                >View GitHub</a
+              >
+              <a
+                href="assets/resume.pdf"
+                class="btn btn-secondary"
+                target="_blank"
+                >Download Resume</a
+              >
+            </div>
+
           </div>
         </div>
+
       </header>
 
       <!-- Two Column Layout -->
@@ -151,55 +156,94 @@
             </div>
           </section>
 
-          <section class="content-section" style="margin-top: 3rem">
-            <h2 class="section-title">Certifications & Events</h2>
+          <section class="content-section" id="certifications" style="margin-top: 3rem">
+            <div class="section-head">
+              <h2 class="section-title">Certifications</h2>
+              <span class="section-note">07 credentials</span>
+            </div>
 
             <div class="timeline">
               <div class="timeline-item">
                 <div class="timeline-marker"></div>
                 <h3 class="timeline-title">
-                  Red Hat Application Development I: Programming in Java EE
+                  Microsoft Applied Skills: Accelerate AI-assisted Development with GitHub Copilot
                 </h3>
-                <p class="timeline-subtitle">Red Hat Academy</p>
-                <p class="timeline-desc">
-                  Completed Course Attendance (AD183 - RHA) - Ver. 7.0.
-                </p>
-              </div>
+                  <p class="timeline-subtitle">Microsoft &middot; Sep 24, 2026</p>
+                  <p class="timeline-desc">
+                    Credential ID: 6AF06C0C667FA89D &mdash; Application Development and Artificial Intelligence (AI).
+                  </p>
+                </div>
 
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <h3 class="timeline-title">
+                    Red Hat Application Development I: Programming in Java EE
+                  </h3>
+                  <p class="timeline-subtitle">Red Hat Academy &middot; Jul 17, 2026</p>
+                  <p class="timeline-desc">
+                    Certificate of attendance (AD183 - RHA) &mdash; Ver. 7.0, 32 credit hours.
+                  </p>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <h3 class="timeline-title">
+                    Blockchain4Youth Learning Hub Semester 2 Program
+                  </h3>
+                  <p class="timeline-subtitle">Bitget &middot; 2026</p>
+                  <p class="timeline-desc">
+                    Completed certificate program on blockchain and real-world asset (RWA) fundamentals. Certificate ID: B4Y-2026CEM-000115.
+                  </p>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <h3 class="timeline-title">
+                    Blockchain4Youth Learning Hub Program
+                  </h3>
+                  <p class="timeline-subtitle">Bitget &middot; 2026</p>
+                  <p class="timeline-desc">
+                    Completed certificate program on foundational blockchain and Web3 knowledge. Certificate ID: B4Y-2026-010094.
+                  </p>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <h3 class="timeline-title">Responsive Web Design</h3>
+                  <p class="timeline-subtitle">freeCodeCamp &middot; Jan 30, 2024</p>
+                  <p class="timeline-desc">
+                    Developer Certification covering HTML5 and Cascading Style Sheets (CSS), representing approximately 300 hours of work.
+                  </p>
+                </div>
+
+                <div class="timeline-item">
+                  <div class="timeline-marker"></div>
+                  <h3 class="timeline-title">Cisco Networking Training</h3>
+                  <p class="timeline-subtitle">Cisco</p>
+                  <p class="timeline-desc">
+                    Completed foundational training in networking concepts,
+                    protocols, and infrastructure.
+                  </p>
+                </div>
+              </div>
+          </section>
+          <section class="content-section" style="margin-top: 3rem">
+            <div class="section-head">
+              <h2 class="section-title">Featured Event</h2>
+              <span class="section-note">01 featured</span>
+            </div>
+
+            <div class="timeline">
               <div class="timeline-item">
                 <div class="timeline-marker"></div>
-                <h3 class="timeline-title">Cisco Networking Training</h3>
-                <p class="timeline-subtitle">Cisco</p>
-                <p class="timeline-desc">
-                  Completed foundational training in networking concepts,
-                  protocols, and infrastructure.
+                <h3 class="timeline-title">
+                  ConvergeIT Conference 2026 &mdash; Batangas Information Technology Society
+                </h3>
+                <p class="timeline-subtitle">
+                  Batangas Information Technology Society &middot; Oct 17, 2026
                 </p>
-              </div>
-
-              <div class="timeline-item">
-                <div class="timeline-marker"></div>
-                <h3 class="timeline-title">Microsoft Applied Skills: Accelerate AI-assisted Development with GitHub Copilot</h3>
-                <p class="timeline-subtitle">Microsoft &middot; Sep 2026</p>
                 <p class="timeline-desc">
-                  Credential ID: 6AF06C0C667FA89D &mdash; Application Development and Artificial Intelligence (AI).
-                </p>
-              </div>
-
-              <div class="timeline-item">
-                <div class="timeline-marker"></div>
-                <h3 class="timeline-title">Responsive Web Design</h3>
-                <p class="timeline-subtitle">freeCodeCamp &middot; Jan 2024</p>
-                <p class="timeline-desc">
-                  Certified in Responsive Web Design covering HTML5 and Cascading Style Sheets (CSS).
-                </p>
-              </div>
-
-              <div class="timeline-item">
-                <div class="timeline-marker"></div>
-                <h3 class="timeline-title">Blockchain &amp; Cryptocurrency Seminar &mdash; Cryptita Plays</h3>
-                <p class="timeline-subtitle">Cryptita Plays &middot; Sep 26, 2026</p>
-                <p class="timeline-desc">
-                  Attended a blockchain seminar hosted by Cryptita Plays, focusing on cryptocurrency, blockchain technology, and decentralized systems.
+                  Participated in the ConvergeIT technology conference with the theme &ldquo;Converging Technologies for a Responsible, Secure, and Sustainable Digital Future.&rdquo;
                 </p>
               </div>
             </div>
@@ -208,27 +252,189 @@
 
         <!-- Right Column -->
         <div class="right-col">
-          <!-- Access Card Graphic -->
-          <div class="access-card">
-            <div class="access-card-logo">
-              <span class="mark">&gt;_</span>
-            </div>
-            <div class="access-card-body">
-              <h3 class="card-title">DATA ANALYST / DEV</h3>
-              <p class="card-subtitle">ACCESS CARD</p>
 
-              <div class="card-details">
-                <p class="card-label">FOUNDING MEMBER</p>
-                <p class="card-name">RALPH MATTHEW</p>
+        <!-- Card / wallet switcher -->
+        <div
+          class="card-carousel"
+          id="card-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Access card and credential wallet"
+        >
+          <div class="card-carousel-viewport" id="card-carousel-viewport">
+            <div class="card-carousel-track" id="card-carousel-track">
+              <div
+                class="card-slide card-slide--access"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="1 of 2: Access card"
+              >
+                <div class="access-card">
+                  <div class="access-card-logo">
+                    <span class="mark">&gt;_</span>
+                  </div>
+                  <div class="access-card-body">
+                    <h3 class="card-title">DATA ANALYST / DEV</h3>
+                    <p class="card-subtitle">ACCESS CARD</p>
+
+                    <div class="card-details">
+                      <p class="card-label">FOUNDING MEMBER</p>
+                      <p class="card-name">RALPH MATTHEW</p>
+                    </div>
+                  </div>
+                  <div class="card-footer">
+                    <span class="card-role">DEVELOPER</span>
+                    <div class="card-qr"></div>
+                  </div>
+                </div>
               </div>
+
+              <div
+                class="card-slide card-slide--wallet"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="2 of 2: Credential wallet"
+              >
+            <!-- Credential wallet -->
+            <div class="wallet-showcase carousel-wallet">
+              <button
+                type="button"
+                class="cert-wallet"
+                id="wallet-trigger"
+                aria-haspopup="dialog"
+                aria-controls="cert-spotlight"
+                aria-expanded="false"
+                aria-label="Open certificate wallet — 7 certificates"
+              >
+                <span class="wallet-cards" aria-hidden="true">
+                  <span class="wallet-card wallet-card-3">
+                    <img src="assets/CERTS/1790251863997.jpg" alt="" />
+                  </span>
+                  <span class="wallet-card wallet-card-2">
+                    <img src="assets/CERTS/1790171261514.png" alt="" />
+                  </span>
+                  <span class="wallet-card wallet-card-1">
+                    <img
+                      src="assets/CERTS/Screenshot%202026-11-19%20172611.png"
+                      alt=""
+                    />
+                  </span>
+                </span>
+
+                <span class="wallet-body">
+                  <span class="wallet-sheen" aria-hidden="true"></span>
+
+                  <span class="wallet-top">
+                    <span class="wallet-brand">
+                      <span class="wallet-logo" aria-hidden="true">RS</span>
+                      <span class="wallet-brand-text">
+                        <span class="wallet-eyebrow">Credential wallet</span>
+                        <span class="wallet-owner">Ralph Matthew Samonte</span>
+                      </span>
+                    </span>
+                    <span class="wallet-snap" aria-hidden="true"></span>
+                  </span>
+
+                  <span class="wallet-middle">
+                    <span class="wallet-total">
+                      <strong>07</strong>
+                      <span>certificates<br />&amp; counting</span>
+                    </span>
+                    <span class="wallet-stamp" aria-hidden="true">
+                      <span>Verified</span>
+                      <span>credentials</span>
+                    </span>
+                  </span>
+
+                  <span class="wallet-bottom">
+                    <span class="wallet-hint">
+                      Tap to open
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                      </svg>
+                    </span>
+                    <span class="wallet-since">Since 2024</span>
+                  </span>
+                </span>
+              </button>
             </div>
-            <div class="card-footer">
-              <span class="card-role">DEVELOPER</span>
-              <div class="card-qr"></div>
+              </div>
             </div>
           </div>
 
-          <section class="content-section" style="margin-top: 3rem">
+          <div class="card-carousel-ui">
+            <button
+              type="button"
+              class="card-carousel-arrow"
+              id="card-prev"
+              aria-label="Previous card"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <div class="card-carousel-dots" id="card-carousel-dots">
+              <button
+                type="button"
+                class="card-dot is-active"
+                data-slide="0"
+                aria-label="Show access card"
+                aria-current="true"
+              ></button>
+              <button
+                type="button"
+                class="card-dot"
+                data-slide="1"
+                aria-label="Show credential wallet"
+              ></button>
+            </div>
+
+            <button
+              type="button"
+              class="card-carousel-arrow"
+              id="card-next"
+              aria-label="Next card"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+          <section class="content-section">
             <h2 class="section-title">Projects / Experience</h2>
 
             <div class="timeline">
@@ -360,9 +566,208 @@
               </div>
             </div>
           </section>
+
+          <section class="content-section" style="margin-top: 3rem">
+            <div class="section-head">
+              <h2 class="section-title">Events &amp; Seminars</h2>
+              <span class="section-note">02 attended</span>
+            </div>
+
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <h3 class="timeline-title">
+                  Blockchain &amp; Cryptocurrency Seminar &mdash; Cryptita Plays
+                </h3>
+                <p class="timeline-subtitle">Cryptita Plays &middot; Sep 26, 2026</p>
+                <p class="timeline-desc">
+                  Attended a blockchain seminar hosted by Cryptita Plays, focusing on cryptocurrency, blockchain technology, and decentralized systems.
+                </p>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <h3 class="timeline-title">
+                  BITCON 2025 &mdash; Batangas Information Technology Conference
+                </h3>
+                <p class="timeline-subtitle">
+                  Batangas Information Technology Society &middot; Apr 26, 2025
+                </p>
+                <p class="timeline-desc">
+                  Certificate of participation for the &ldquo;Building a Connected Tomorrow: IoT Innovations and Beyond&rdquo; conference.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </main>
+
+    <!-- Certificate spotlight -->
+    <div
+      class="cert-spotlight"
+      id="cert-spotlight"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cert-spotlight-title"
+      hidden
+    >
+      <div class="cert-spotlight-bg" data-cert-close aria-hidden="true"></div>
+
+      <div class="cert-spotlight-inner" id="cert-spotlight-inner">
+        <header class="cert-spotlight-head">
+          <div>
+            <p class="cert-spotlight-eyebrow">
+              R. Samonte &middot; Credential wallet
+            </p>
+            <h2 class="cert-spotlight-title" id="cert-spotlight-title">
+              Certificates
+              <span class="cert-spotlight-count">07</span>
+            </h2>
+            <p class="cert-spotlight-sub">
+              Seven credentials, certificates, and event participations.
+              Pick one to bring it under the light.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="cert-icon-btn"
+            id="cert-close"
+            data-cert-close
+            aria-label="Close certificate spotlight"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </header>
+
+        <div class="cert-grid" id="cert-grid"></div>
+
+        <div class="cert-spotlight-foot">
+          <p class="cert-spotlight-foot-hint">
+            <span class="cert-foot-desktop">
+              Click any certificate to enlarge
+              <span aria-hidden="true">&middot;</span> Esc to close
+            </span>
+            <span class="cert-foot-mobile">Tap a certificate to enlarge</span>
+          </p>
+          <button
+            type="button"
+            class="cert-spotlight-foot-close"
+            data-cert-close
+          >
+            Close gallery
+          </button>
+        </div>
+      </div>
+
+      <!-- Full-size certificate viewer -->
+      <div
+        class="cert-viewer"
+        id="cert-viewer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Certificate preview"
+        hidden
+      >
+        <div class="cert-viewer-bar">
+          <span class="cert-viewer-count" id="cert-viewer-count">01 / 07</span>
+          <button
+            type="button"
+            class="cert-icon-btn"
+            id="cert-viewer-close"
+            aria-label="Close certificate preview"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="cert-viewer-stage">
+          <button
+            type="button"
+            class="cert-viewer-nav cert-viewer-prev"
+            id="cert-viewer-prev"
+            aria-label="Previous certificate"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+          </button>
+
+          <figure class="cert-viewer-figure">
+            <img id="cert-viewer-img" alt="" />
+          </figure>
+
+          <button
+            type="button"
+            class="cert-viewer-nav cert-viewer-next"
+            id="cert-viewer-next"
+            aria-label="Next certificate"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="cert-viewer-caption">
+          <p class="cert-viewer-issuer" id="cert-viewer-issuer"></p>
+          <h3 class="cert-viewer-title" id="cert-viewer-title"></h3>
+          <p class="cert-viewer-meta" id="cert-viewer-meta"></p>
+          <a
+            class="cert-viewer-link"
+            id="cert-viewer-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            >Open full size &rarr;</a
+          >
+        </div>
+      </div>
+    </div>
 
     <footer class="footer">
       <div class="container">
