@@ -6,6 +6,24 @@
 document.addEventListener("DOMContentLoaded", () => {
   const certificates = [
     {
+      src: "assets/CERTS/LSS White belt.png",
+      title: "Lean Six Sigma White Belt Certification",
+      issuer: "Ask Lex PH Academy | ALPHA",
+      date: "Dec 8, 2026",
+      kind: "Certification",
+      meta: "Completed the 4-hour training, examination, and certification requirements. Certification No. LSSWB-120826-2612080002.",
+      alt: "Lean Six Sigma White Belt certificate from Ask Lex PH Academy | ALPHA",
+    },
+    {
+      src: "assets/CERTS/LSS Yellow belt.png",
+      title: "Six Sigma Yellow Belt",
+      issuer: "6sigma.study",
+      date: "Dec 8, 2026",
+      kind: "Certification",
+      meta: "Passed the certification exam and designated as a Six Sigma Yellow Belt Professional. Certificate ID: 1216485.",
+      alt: "Six Sigma Yellow Belt Professional certificate from 6sigma.study",
+    },
+    {
       src: "assets/CERTS/Screenshot 2026-11-19 172611.png",
       title: "ConvergeIT Conference 2026",
       issuer: "Batangas Information Technology Society",
