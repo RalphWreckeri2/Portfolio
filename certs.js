@@ -152,6 +152,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let isAngry = false;
     let isTraveling = false;
     let buddyState = "docked";
+    let isDragging = false;
+    let dragMoved = false;
+    let dragPointerId = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let suppressClick = false;
 
     const buddyHeight = 74;
     const buddyWidth = 64;
@@ -214,6 +222,44 @@ document.addEventListener("DOMContentLoaded", () => {
       portfolioBuddy.style.top = position.top + "px";
     }
 
+    function getClampedPosition(left, top) {
+      const margin = 4;
+      const viewportWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+      const viewportHeight =
+        document.documentElement.clientHeight || window.innerHeight;
+
+      return {
+        left: clamp(
+          left,
+          margin,
+          Math.max(margin, viewportWidth - buddyWidth - margin)
+        ),
+        top: clamp(
+          top,
+          margin,
+          Math.max(margin, viewportHeight - buddyHeight - margin)
+        ),
+      };
+    }
+
+    function updateFreeBubblePlacement() {
+      if (buddyState !== "free") {
+        portfolioBuddy.classList.remove("is-bubble-below", "is-bubble-right");
+        return;
+      }
+
+      const left = parseFloat(portfolioBuddy.style.left) || 0;
+      const top = parseFloat(portfolioBuddy.style.top) || 0;
+      const viewportWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+      portfolioBuddy.classList.toggle("is-bubble-below", top < 104);
+      portfolioBuddy.classList.toggle(
+        "is-bubble-right",
+        viewportWidth - (left + buddyWidth) < 130
+      );
+    }
+
     function getRandomMessage(messages) {
       const availableMessages = messages.filter(
         (message) => message !== lastPokeMessage
@@ -226,6 +272,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showBuddyMessage(message) {
       buddyMessage.textContent = message;
+
+      if (buddyState === "free") {
+        updateFreeBubblePlacement();
+      }
+
       window.clearTimeout(reactionTimer);
       portfolioBuddy.classList.remove("is-reacting");
       void portfolioBuddy.offsetWidth;
@@ -271,7 +322,10 @@ document.addEventListener("DOMContentLoaded", () => {
       portfolioBuddy.classList.remove(
         "is-reacting",
         "is-waving",
-        "is-showing-emote"
+        "is-showing-emote",
+        "is-free",
+        "is-bubble-below",
+        "is-bubble-right"
       );
       isTraveling = true;
       portfolioBuddy.classList.add("is-traveling");
@@ -329,7 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function syncToScroll() {
-      if (isTraveling) return;
+      if (isTraveling || isDragging || buddyState === "free") return;
 
       if (window.scrollY > 100 && buddyState === "home") {
         goDock();
@@ -398,7 +452,143 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
 
-    portfolioBuddy.addEventListener("click", handleBuddyPoke);
+    function finishDrag(event) {
+      if (!isDragging) return;
+
+      if (
+        dragPointerId !== null &&
+        event.pointerId !== undefined &&
+        event.pointerId !== dragPointerId
+      ) {
+        return;
+      }
+
+      isDragging = false;
+      dragPointerId = null;
+      portfolioBuddy.classList.remove("is-dragging");
+      document.body.classList.remove("buddy-dragging");
+
+      if (
+        event.pointerId !== undefined &&
+        portfolioBuddy.hasPointerCapture?.(event.pointerId)
+      ) {
+        portfolioBuddy.releasePointerCapture(event.pointerId);
+      }
+
+      if (dragMoved) {
+        suppressClick = true;
+        window.setTimeout(() => {
+          suppressClick = false;
+        }, 350);
+
+        buddyState = "free";
+        portfolioBuddy.classList.remove("is-home", "is-docked");
+        portfolioBuddy.classList.add("is-free");
+        updateFreeBubblePlacement();
+        showScrollEmote("✨");
+      }
+
+      dragMoved = false;
+    }
+
+    portfolioBuddy.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || event.isPrimary === false) return;
+      if (isTraveling) return;
+
+      const rect = portfolioBuddy.getBoundingClientRect();
+
+      dragPointerId = event.pointerId;
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      dragOffsetX = event.clientX - rect.left;
+      dragOffsetY = event.clientY - rect.top;
+      isDragging = true;
+      dragMoved = false;
+      suppressClick = false;
+
+      window.clearTimeout(introTimer);
+      window.clearTimeout(scrollEmoteTimer);
+      window.clearTimeout(reactionTimer);
+      window.clearTimeout(waveTimer);
+      window.clearTimeout(emoteTimer);
+      portfolioBuddy.classList.remove(
+        "is-reacting",
+        "is-waving",
+        "is-showing-emote"
+      );
+      portfolioBuddy.classList.add("is-dragging");
+      document.body.classList.add("buddy-dragging");
+
+      if (portfolioBuddy.setPointerCapture) {
+        portfolioBuddy.setPointerCapture(event.pointerId);
+      }
+    });
+
+    portfolioBuddy.addEventListener("pointermove", (event) => {
+      if (!isDragging || event.pointerId !== dragPointerId) return;
+
+      const distance =
+        Math.abs(event.clientX - dragStartX) +
+        Math.abs(event.clientY - dragStartY);
+
+      if (!dragMoved) {
+        if (distance < 5) return;
+        dragMoved = true;
+        showScrollEmote("😮");
+      }
+
+      if (event.cancelable) event.preventDefault();
+
+      setPosition(
+        getClampedPosition(
+          event.clientX - dragOffsetX,
+          event.clientY - dragOffsetY
+        )
+      );
+      updateFreeBubblePlacement();
+    });
+
+    portfolioBuddy.addEventListener("pointerup", finishDrag);
+    portfolioBuddy.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("blur", finishDrag);
+    portfolioBuddy.addEventListener("dragstart", (event) => {
+      event.preventDefault();
+    });
+
+    portfolioBuddy.addEventListener("click", (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
+
+      if (event.detail > 1) return;
+
+      handleBuddyPoke(event);
+    });
+
+    portfolioBuddy.addEventListener("dblclick", () => {
+      if (buddyState !== "free") return;
+
+      window.clearTimeout(reactionTimer);
+      window.clearTimeout(waveTimer);
+      window.clearTimeout(emoteTimer);
+      portfolioBuddy.classList.remove(
+        "is-free",
+        "is-bubble-below",
+        "is-bubble-right",
+        "is-reacting",
+        "is-waving",
+        "is-showing-emote"
+      );
+
+      if (window.scrollY > 100) {
+        goDock({ emote: "✨" });
+      } else {
+        goHome({ greet: false });
+      }
+    });
 
     portfolioBuddy.addEventListener("mouseenter", () => {
       if (isTraveling || isAngry || reducedMotion.matches) return;
@@ -431,6 +621,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener(
       "scroll",
       () => {
+        if (isDragging) return;
+
         window.clearTimeout(scrollEmoteTimer);
         scrollEmoteTimer = window.setTimeout(() => {
           if (isTraveling) return;
@@ -461,9 +653,18 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     window.addEventListener("resize", () => {
+      if (isDragging) return;
+
       window.clearTimeout(travelTimer);
       isTraveling = false;
       portfolioBuddy.classList.remove("is-traveling");
+
+      if (buddyState === "free") {
+        const rect = portfolioBuddy.getBoundingClientRect();
+        setPosition(getClampedPosition(rect.left, rect.top));
+        updateFreeBubblePlacement();
+        return;
+      }
 
       const state =
         window.scrollY > 100
