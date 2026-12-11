@@ -134,16 +134,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const buddyEmote = portfolioBuddy.querySelector(".portfolio-buddy-emote");
     let reactionTimer = null;
     let emoteTimer = null;
+    let scrollEmoteTimer = null;
     let angryTimer = null;
-    let lastEmoteTime = 0;
-    let lastScrollY = window.scrollY;
     let emoteIndex = 0;
-    let activeSide = "right";
-    let pendingSide = null;
-    let sideChangeTimer = null;
     let pokeTimes = [];
     let lastPokeMessage = "";
     let isAngry = false;
+    let hasDocked = false;
     const emotes = ["♡", "✨", "☺", "♪", ":3"];
     const pokeMessages = [
       "Uy, hello sa'yo! ✨",
@@ -182,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function handleBuddyPoke() {
       const now = Date.now();
+      window.clearTimeout(scrollEmoteTimer);
 
       if (isAngry) {
         showBuddyMessage(getRandomMessage(angryMessages));
@@ -210,25 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       showBuddyMessage(getRandomMessage(pokeMessages));
-    }
-
-    function moveBuddyToSide(side) {
-      if (side === pendingSide || (side === activeSide && !pendingSide)) return;
-
-      window.clearTimeout(sideChangeTimer);
-      pendingSide = side;
-      portfolioBuddy.classList.add("is-switching-side");
-
-      sideChangeTimer = window.setTimeout(() => {
-        activeSide = side;
-        pendingSide = null;
-        portfolioBuddy.classList.toggle("is-on-left", side === "left");
-        portfolioBuddy.classList.toggle("is-on-right", side === "right");
-
-        window.requestAnimationFrame(() => {
-          portfolioBuddy.classList.remove("is-switching-side");
-        });
-      }, 120);
+      showScrollEmote();
     }
 
     function placeBuddyBesidePhoto() {
@@ -257,26 +237,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function updateBuddyPosition() {
-      if (window.scrollY > 140) {
+      if (window.scrollY > 140 && !hasDocked) {
+        hasDocked = true;
+        portfolioBuddy.classList.add("is-switching-side");
+        window.setTimeout(() => {
+          portfolioBuddy.classList.remove("is-switching-side");
+        }, 120);
+      }
+
+      if (hasDocked) {
         portfolioBuddy.classList.add("is-docked");
+        portfolioBuddy.classList.remove("is-on-right");
+        portfolioBuddy.classList.add("is-on-left");
         portfolioBuddy.style.removeProperty("left");
         portfolioBuddy.style.removeProperty("top");
         portfolioBuddy.style.setProperty(
           "--portfolio-buddy-message-max-width",
           Math.max(32, Math.min(180, window.innerWidth - 72)) + "px"
         );
-        const segmentLength = Math.max(window.innerHeight * 0.75, 360);
-        const segment = Math.floor((window.scrollY - 140) / segmentLength);
-        moveBuddyToSide(segment % 2 === 0 ? "right" : "left");
       } else {
         portfolioBuddy.classList.remove("is-docked");
-        window.clearTimeout(sideChangeTimer);
-        activeSide = "right";
-        pendingSide = null;
-        portfolioBuddy.classList.remove(
-          "is-switching-side",
-          "is-on-left"
-        );
+        portfolioBuddy.classList.remove("is-on-left");
         portfolioBuddy.classList.add("is-on-right");
         placeBuddyBesidePhoto();
       }
@@ -306,19 +287,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener(
       "scroll",
       () => {
-        const currentScrollY = window.scrollY;
         updateBuddyPosition();
-
-        if (
-          currentScrollY > lastScrollY &&
-          currentScrollY > 140 &&
-          Date.now() - lastEmoteTime > 1400
-        ) {
-          showScrollEmote();
-          lastEmoteTime = Date.now();
+        if (hasDocked) {
+          window.clearTimeout(scrollEmoteTimer);
+          scrollEmoteTimer = window.setTimeout(showScrollEmote, 900);
         }
-
-        lastScrollY = currentScrollY;
       },
       { passive: true }
     );

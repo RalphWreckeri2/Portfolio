@@ -1722,10 +1722,6 @@ body.spotlight-open {
   transform: translateY(-50%);
 }
 
-.portfolio-buddy.is-docked.is-on-right {
-  left: calc(100vw - 42px);
-}
-
 .portfolio-buddy.is-docked.is-on-left {
   left: -22px;
 }
@@ -1742,10 +1738,6 @@ body.spotlight-open {
   outline: 3px solid #d64a88;
   outline-offset: 3px;
   border-radius: 50%;
-}
-
-.portfolio-buddy.is-docked:focus-visible {
-  left: calc(100vw - 72px);
 }
 
 .portfolio-buddy.is-docked.is-on-left:focus-visible {
@@ -1855,10 +1847,6 @@ body.spotlight-open {
 }
 
 @media (hover: hover) {
-  .portfolio-buddy.is-docked.is-on-right:hover {
-    left: calc(100vw - 72px);
-  }
-
   .portfolio-buddy.is-docked.is-on-left:hover {
     left: 0;
   }
