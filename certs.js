@@ -6,6 +6,24 @@
 document.addEventListener("DOMContentLoaded", () => {
   const certificates = [
     {
+      src: "assets/CERTS/Waterfall and Agile.png",
+      title: "Basic Agile and Waterfall Management",
+      issuer: "Ask Lex PH Academy | ALPHA",
+      date: "Dec 10, 2026",
+      kind: "Certification",
+      meta: "Completed the course requirements for Basic Agile and Waterfall Management. Certification No. BAWM-121026-2612080002.",
+      alt: "Basic Agile and Waterfall Management certificate from Ask Lex PH Academy | ALPHA",
+    },
+    {
+      src: "assets/CERTS/POWER BI Exploration.png",
+      title: "Exploring The Power of Power BI: A Business Intelligence Tool",
+      issuer: "Ask Lex PH Academy | ALPHA",
+      date: "Dec 9, 2026",
+      kind: "Certification",
+      meta: "Completed the course requirements for Exploring The Power of Power BI: A Business Intelligence Tool. Certification No. ETPPB-120926-2612080002.",
+      alt: "Power BI exploration certificate from Ask Lex PH Academy | ALPHA",
+    },
+    {
       src: "assets/CERTS/LSS White belt.png",
       title: "Lean Six Sigma White Belt Certification",
       issuer: "Ask Lex PH Academy | ALPHA",
