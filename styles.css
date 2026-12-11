@@ -142,6 +142,8 @@ a {
 }
 
 .profile-pic {
+  position: relative;
+  z-index: 2;
   width: 140px;
   height: 140px;
   border-radius: 12px;
@@ -289,7 +291,6 @@ a {
   padding: 2rem;
   color: #fff;
   font-family: var(--font-mono);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -541,6 +542,46 @@ a {
   font-size: 0.85rem;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.certificate-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -0.5rem 0 1.5rem;
+}
+
+.certificate-filters[hidden] {
+  display: none;
+}
+
+.certificate-filter {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.certificate-filter:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.certificate-filter.is-active {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-color);
+}
+
+.certificate-filter:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 /* ============================================================
@@ -1646,6 +1687,260 @@ body.spotlight-open {
   }
 }
 
+.portfolio-buddy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  z-index: 1;
+  display: grid;
+  width: 64px;
+  height: 74px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  opacity: 0;
+  visibility: hidden;
+  transition: left 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    top 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.4s ease,
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+}
+
+.portfolio-buddy.is-ready {
+  opacity: 1;
+  visibility: visible;
+}
+
+.portfolio-buddy.is-docked {
+  top: 50vh;
+  transform: translateY(-50%);
+}
+
+.portfolio-buddy.is-docked.is-on-right {
+  left: calc(100vw - 42px);
+}
+
+.portfolio-buddy.is-docked.is-on-left {
+  left: -22px;
+}
+
+.portfolio-buddy.is-switching-side {
+  transition-property: opacity;
+  transition-duration: 0.12s;
+  transition-timing-function: ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.portfolio-buddy:focus-visible {
+  outline: 3px solid #d64a88;
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.portfolio-buddy.is-docked:focus-visible {
+  left: calc(100vw - 72px);
+}
+
+.portfolio-buddy.is-docked.is-on-left:focus-visible {
+  left: 0;
+}
+
+.portfolio-buddy-emote {
+  position: absolute;
+  top: -0.25rem;
+  right: 0.35rem;
+  z-index: 2;
+  color: #ffd36f;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 5px rgba(106, 52, 33, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.3);
+  pointer-events: none;
+}
+
+.portfolio-buddy.is-docked .portfolio-buddy-emote {
+  right: 2.4rem;
+}
+
+.portfolio-buddy.is-docked.is-on-left .portfolio-buddy-emote {
+  right: auto;
+  left: 2.4rem;
+}
+
+.portfolio-buddy.is-showing-emote .portfolio-buddy-emote {
+  animation: portfolio-buddy-emote-pop 1s ease-out both;
+}
+
+.portfolio-buddy-art {
+  display: block;
+  width: 60px;
+  height: 70px;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(153, 45, 93, 0.24));
+  animation: portfolio-buddy-float 5.2s ease-in-out infinite;
+}
+
+.portfolio-buddy:hover .portfolio-buddy-art {
+  filter: drop-shadow(0 8px 13px rgba(153, 45, 93, 0.34));
+}
+
+.portfolio-buddy.is-reacting .portfolio-buddy-art {
+  animation: portfolio-buddy-hop 0.72s ease-in-out;
+}
+
+.portfolio-buddy-smile,
+.portfolio-buddy-angry-brows,
+.portfolio-buddy-frown {
+  transition: opacity 0.15s ease;
+}
+
+.portfolio-buddy-angry-brows,
+.portfolio-buddy-frown {
+  opacity: 0;
+}
+
+.portfolio-buddy.is-angry .portfolio-buddy-smile {
+  opacity: 0;
+}
+
+.portfolio-buddy.is-angry .portfolio-buddy-angry-brows,
+.portfolio-buddy.is-angry .portfolio-buddy-frown {
+  opacity: 1;
+}
+
+.portfolio-buddy.is-angry .portfolio-buddy-art {
+  animation: portfolio-buddy-grump 0.3s ease-in-out 2;
+}
+
+.portfolio-buddy-message {
+  position: absolute;
+  right: calc(100% + 0.55rem);
+  bottom: 50%;
+  width: max-content;
+  max-width: var(--portfolio-buddy-message-max-width, 180px);
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #f4c4d7;
+  border-radius: 14px 14px 4px 14px;
+  background: #fff0f6;
+  box-shadow: 0 4px 14px rgba(99, 32, 63, 0.12);
+  color: #5f2040;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.portfolio-buddy:not(.is-docked) .portfolio-buddy-message,
+.portfolio-buddy.is-docked.is-on-left .portfolio-buddy-message {
+  right: auto;
+  left: calc(100% + 0.55rem);
+}
+
+.portfolio-buddy.is-reacting .portfolio-buddy-message {
+  animation: portfolio-buddy-greeting 2.4s ease both;
+}
+
+@media (hover: hover) {
+  .portfolio-buddy.is-docked.is-on-right:hover {
+    left: calc(100vw - 72px);
+  }
+
+  .portfolio-buddy.is-docked.is-on-left:hover {
+    left: 0;
+  }
+}
+
+@keyframes portfolio-buddy-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes portfolio-buddy-emote-pop {
+  0% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px) scale(0.3) rotate(-12deg);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-3px) scale(1.15) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-16px) scale(0.85) rotate(-6deg);
+  }
+}
+
+@keyframes portfolio-buddy-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+  24% {
+    transform: translateY(-10px) rotate(-8deg) scale(1.04, 0.96);
+  }
+  48% {
+    transform: translateY(0) rotate(7deg) scale(0.96, 1.04);
+  }
+  72% {
+    transform: translateY(-3px) rotate(-3deg) scale(1.02, 0.98);
+  }
+}
+
+@keyframes portfolio-buddy-grump {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-3px) rotate(-5deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(5deg);
+  }
+}
+
+@keyframes portfolio-buddy-greeting {
+  0% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+  }
+  10%,
+  78% {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-3px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wallet-card,
   .wallet-body,
@@ -1660,5 +1955,23 @@ body.spotlight-open {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+  }
+
+  .portfolio-buddy-art {
+    animation: none !important;
+  }
+
+  .portfolio-buddy.is-reacting .portfolio-buddy-message {
+    animation: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .portfolio-buddy.is-showing-emote .portfolio-buddy-emote {
+    animation: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
   }
 }

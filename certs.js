@@ -124,6 +124,252 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewerPrev = document.getElementById("cert-viewer-prev");
   const viewerNext = document.getElementById("cert-viewer-next");
 
+  const portfolioBuddy = document.getElementById("portfolio-buddy");
+
+  if (portfolioBuddy) {
+    const profilePicture = document.querySelector(".profile-pic");
+    const buddyMessage = portfolioBuddy.querySelector(
+      ".portfolio-buddy-message"
+    );
+    const buddyEmote = portfolioBuddy.querySelector(".portfolio-buddy-emote");
+    let reactionTimer = null;
+    let emoteTimer = null;
+    let angryTimer = null;
+    let lastEmoteTime = 0;
+    let lastScrollY = window.scrollY;
+    let emoteIndex = 0;
+    let activeSide = "right";
+    let pendingSide = null;
+    let sideChangeTimer = null;
+    let pokeTimes = [];
+    let lastPokeMessage = "";
+    let isAngry = false;
+    const emotes = ["♡", "✨", "☺", "♪", ":3"];
+    const pokeMessages = [
+      "Uy, hello sa'yo! ✨",
+      "Poke received! Hehe",
+      "Nandito lang ako~",
+      "Mukhang gusto mo ng attention ah 😌",
+      "Salamat sa pagbisita! 💖",
+    ];
+    const angryMessages = [
+      "Hoy! Dahan-dahan naman 😤",
+      "Sabi ko tama na muna! 😠",
+      "Pahinga muna kamay mo, please 😾",
+    ];
+
+    function getRandomMessage(messages) {
+      const availableMessages = messages.filter(
+        (message) => message !== lastPokeMessage
+      );
+      const message =
+        availableMessages[Math.floor(Math.random() * availableMessages.length)];
+      lastPokeMessage = message;
+      return message;
+    }
+
+    function showBuddyMessage(message) {
+      buddyMessage.textContent = message;
+      window.clearTimeout(reactionTimer);
+      portfolioBuddy.classList.remove("is-reacting");
+      void portfolioBuddy.offsetWidth;
+      portfolioBuddy.classList.add("is-reacting");
+
+      reactionTimer = window.setTimeout(() => {
+        portfolioBuddy.classList.remove("is-reacting");
+      }, 2400);
+    }
+
+    function handleBuddyPoke() {
+      const now = Date.now();
+
+      if (isAngry) {
+        showBuddyMessage(getRandomMessage(angryMessages));
+        window.clearTimeout(angryTimer);
+        angryTimer = window.setTimeout(() => {
+          isAngry = false;
+          portfolioBuddy.classList.remove("is-angry");
+        }, 3500);
+        return;
+      }
+
+      pokeTimes = pokeTimes.filter((time) => now - time < 4500);
+      pokeTimes.push(now);
+
+      if (pokeTimes.length >= 5) {
+        pokeTimes = [];
+        isAngry = true;
+        portfolioBuddy.classList.add("is-angry");
+        showScrollEmote("💢");
+        showBuddyMessage(getRandomMessage(angryMessages));
+        angryTimer = window.setTimeout(() => {
+          isAngry = false;
+          portfolioBuddy.classList.remove("is-angry");
+        }, 3500);
+        return;
+      }
+
+      showBuddyMessage(getRandomMessage(pokeMessages));
+    }
+
+    function moveBuddyToSide(side) {
+      if (side === pendingSide || (side === activeSide && !pendingSide)) return;
+
+      window.clearTimeout(sideChangeTimer);
+      pendingSide = side;
+      portfolioBuddy.classList.add("is-switching-side");
+
+      sideChangeTimer = window.setTimeout(() => {
+        activeSide = side;
+        pendingSide = null;
+        portfolioBuddy.classList.toggle("is-on-left", side === "left");
+        portfolioBuddy.classList.toggle("is-on-right", side === "right");
+
+        window.requestAnimationFrame(() => {
+          portfolioBuddy.classList.remove("is-switching-side");
+        });
+      }, 120);
+    }
+
+    function placeBuddyBesidePhoto() {
+      const pictureRect = profilePicture
+        ? profilePicture.getBoundingClientRect()
+        : null;
+      const left = pictureRect
+        ? Math.min(pictureRect.right - 26, window.innerWidth - 72)
+        : window.innerWidth - 80;
+      const top = pictureRect
+        ? pictureRect.top + pictureRect.height * 0.54 - 37
+        : window.innerHeight * 0.3;
+
+      portfolioBuddy.style.left = Math.max(8, left) + "px";
+      portfolioBuddy.style.top =
+        Math.max(72, Math.min(top, window.innerHeight - 84)) + "px";
+      const messageStart = Math.max(8, left) + 64 + 9;
+      const messageWidth = Math.max(
+        32,
+        Math.min(180, window.innerWidth - messageStart - 8)
+      );
+      portfolioBuddy.style.setProperty(
+        "--portfolio-buddy-message-max-width",
+        messageWidth + "px"
+      );
+    }
+
+    function updateBuddyPosition() {
+      if (window.scrollY > 140) {
+        portfolioBuddy.classList.add("is-docked");
+        portfolioBuddy.style.removeProperty("left");
+        portfolioBuddy.style.removeProperty("top");
+        portfolioBuddy.style.setProperty(
+          "--portfolio-buddy-message-max-width",
+          Math.max(32, Math.min(180, window.innerWidth - 72)) + "px"
+        );
+        const segmentLength = Math.max(window.innerHeight * 0.75, 360);
+        const segment = Math.floor((window.scrollY - 140) / segmentLength);
+        moveBuddyToSide(segment % 2 === 0 ? "right" : "left");
+      } else {
+        portfolioBuddy.classList.remove("is-docked");
+        window.clearTimeout(sideChangeTimer);
+        activeSide = "right";
+        pendingSide = null;
+        portfolioBuddy.classList.remove(
+          "is-switching-side",
+          "is-on-left"
+        );
+        portfolioBuddy.classList.add("is-on-right");
+        placeBuddyBesidePhoto();
+      }
+    }
+
+    function showScrollEmote(emote) {
+      window.clearTimeout(emoteTimer);
+      portfolioBuddy.classList.remove("is-showing-emote");
+      void portfolioBuddy.offsetWidth;
+      buddyEmote.textContent =
+        emote || emotes[emoteIndex++ % emotes.length];
+      portfolioBuddy.classList.add("is-showing-emote");
+
+      emoteTimer = window.setTimeout(() => {
+        portfolioBuddy.classList.remove("is-showing-emote");
+      }, 1000);
+    }
+
+    portfolioBuddy.addEventListener("click", handleBuddyPoke);
+
+    updateBuddyPosition();
+    portfolioBuddy.classList.add("is-ready");
+    window.requestAnimationFrame(() =>
+      showBuddyMessage("Hi! Thanks for visiting.")
+    );
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        const currentScrollY = window.scrollY;
+        updateBuddyPosition();
+
+        if (
+          currentScrollY > lastScrollY &&
+          currentScrollY > 140 &&
+          Date.now() - lastEmoteTime > 1400
+        ) {
+          showScrollEmote();
+          lastEmoteTime = Date.now();
+        }
+
+        lastScrollY = currentScrollY;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("resize", () => {
+      updateBuddyPosition();
+    });
+  }
+
+  const filterGroup = document.getElementById("certification-filters");
+  const certificationTimeline = document.getElementById(
+    "certification-timeline"
+  );
+  const certificationCount = document.getElementById("certification-count");
+
+  if (filterGroup && certificationTimeline) {
+    const filterButtons = Array.from(
+      filterGroup.querySelectorAll("[data-cert-filter]")
+    );
+    const timelineItems = Array.from(
+      certificationTimeline.querySelectorAll("[data-cert-category]")
+    );
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const category = button.dataset.certFilter;
+        const visibleItems = timelineItems.filter(
+          (item) =>
+            category === "all" || item.dataset.certCategory === category
+        );
+
+        timelineItems.forEach((item) => {
+          item.hidden = !visibleItems.includes(item);
+        });
+
+        filterButtons.forEach((filterButton) => {
+          const isActive = filterButton === button;
+          filterButton.classList.toggle("is-active", isActive);
+          filterButton.setAttribute("aria-pressed", String(isActive));
+        });
+
+        if (certificationCount) {
+          certificationCount.textContent =
+            String(visibleItems.length).padStart(2, "0") + " credentials";
+        }
+      });
+    });
+
+    filterGroup.hidden = false;
+  }
+
   if (!wallet || !spotlight || !inner || !grid || !viewer) return;
 
   const reduceMotion = window.matchMedia(
