@@ -127,18 +127,39 @@ document.addEventListener("DOMContentLoaded", () => {
   const portfolioBuddy = document.getElementById("portfolio-buddy");
 
   if (portfolioBuddy) {
+    const profilePicture = document.querySelector(".profile-pic");
     const buddyMessage = portfolioBuddy.querySelector(
       ".portfolio-buddy-message"
     );
     const buddyEmote = portfolioBuddy.querySelector(".portfolio-buddy-emote");
+
     let reactionTimer = null;
     let emoteTimer = null;
     let scrollEmoteTimer = null;
     let angryTimer = null;
+    let waveTimer = null;
+    let travelTimer = null;
+    let introTimer = null;
+    let scrollSettleTimer = null;
+    let lookFrame = null;
+    let lookX = 0;
+    let lookY = 0;
     let emoteIndex = 0;
     let pokeTimes = [];
     let lastPokeMessage = "";
+    let lastHoverWaveAt = 0;
+    let lastScrollEmoteAt = 0;
     let isAngry = false;
+    let isTraveling = false;
+    let buddyState = "docked";
+
+    const buddyHeight = 74;
+    const buddyWidth = 64;
+    const dockInset = 24;
+    const homeOverlap = 10;
+    const flightDuration = 650;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     const emotes = ["♡", "✨", "☺", "♪", ":3"];
     const pokeMessages = [
       "Uy, hello sa'yo! ✨",
@@ -152,6 +173,46 @@ document.addEventListener("DOMContentLoaded", () => {
       "Sabi ko tama na muna! 😠",
       "Pahinga muna kamay mo, please 😾",
     ];
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function getDockPosition() {
+      return {
+        left: dockInset,
+        top: clamp(
+          window.innerHeight - buddyHeight - dockInset,
+          80,
+          window.innerHeight - buddyHeight - 16
+        ),
+      };
+    }
+
+    function getHomePosition() {
+      if (!profilePicture) {
+        return {
+          left: window.innerWidth - buddyWidth - dockInset,
+          top: window.innerHeight * 0.3,
+        };
+      }
+
+      const pictureRect = profilePicture.getBoundingClientRect();
+
+      return {
+        left: Math.max(8, pictureRect.left - buddyWidth + homeOverlap),
+        top: clamp(
+          pictureRect.top + pictureRect.height / 2 - buddyHeight / 2,
+          80,
+          window.innerHeight - buddyHeight - 16
+        ),
+      };
+    }
+
+    function setPosition(position) {
+      portfolioBuddy.style.left = position.left + "px";
+      portfolioBuddy.style.top = position.top + "px";
+    }
 
     function getRandomMessage(messages) {
       const availableMessages = messages.filter(
@@ -175,11 +236,116 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 2400);
     }
 
+    function showScrollEmote(emote) {
+      window.clearTimeout(emoteTimer);
+      portfolioBuddy.classList.remove("is-showing-emote");
+      void portfolioBuddy.offsetWidth;
+      buddyEmote.textContent =
+        emote || emotes[emoteIndex++ % emotes.length];
+      portfolioBuddy.classList.add("is-showing-emote");
+
+      emoteTimer = window.setTimeout(() => {
+        portfolioBuddy.classList.remove("is-showing-emote");
+      }, 1000);
+    }
+
+    function waveHello() {
+      if (isAngry || isTraveling) return;
+
+      window.clearTimeout(scrollEmoteTimer);
+      window.clearTimeout(waveTimer);
+      portfolioBuddy.classList.remove("is-waving");
+      void portfolioBuddy.offsetWidth;
+      portfolioBuddy.classList.add("is-waving");
+      showScrollEmote("👋");
+
+      waveTimer = window.setTimeout(() => {
+        portfolioBuddy.classList.remove("is-waving");
+      }, 1200);
+    }
+
+    function settleTravel(position, state, options = {}) {
+      window.clearTimeout(travelTimer);
+      window.clearTimeout(reactionTimer);
+      window.clearTimeout(emoteTimer);
+      portfolioBuddy.classList.remove(
+        "is-reacting",
+        "is-waving",
+        "is-showing-emote"
+      );
+      isTraveling = true;
+      portfolioBuddy.classList.add("is-traveling");
+      setPosition(position);
+
+      travelTimer = window.setTimeout(() => {
+        isTraveling = false;
+        buddyState = state;
+        portfolioBuddy.classList.remove("is-traveling");
+        portfolioBuddy.classList.toggle("is-home", state === "home");
+        portfolioBuddy.classList.toggle("is-docked", state === "docked");
+
+        if (state === "home") {
+          if (options.wave !== false) waveHello();
+          if (options.greet) {
+            window.setTimeout(
+              () => showBuddyMessage("Hi! Thanks for visiting."),
+              140
+            );
+          }
+        } else if (options.emote) {
+          showScrollEmote(options.emote);
+        }
+
+        window.setTimeout(syncToScroll, 0);
+      }, reducedMotion.matches ? 0 : flightDuration);
+    }
+
+    function goHome(options = {}) {
+      if (isTraveling) return;
+
+      if (buddyState === "home") {
+        if (options.greet) showBuddyMessage("Hi! Thanks for visiting.");
+        if (options.wave) waveHello();
+        return;
+      }
+
+      settleTravel(getHomePosition(), "home", { wave: true, ...options });
+    }
+
+    function goDock(options = {}) {
+      if (isTraveling || buddyState === "docked") return;
+
+      settleTravel(getDockPosition(), "docked", options);
+    }
+
+    function placeAt(state) {
+      window.clearTimeout(travelTimer);
+      isTraveling = false;
+      buddyState = state;
+      portfolioBuddy.classList.remove("is-traveling");
+      portfolioBuddy.classList.toggle("is-home", state === "home");
+      portfolioBuddy.classList.toggle("is-docked", state === "docked");
+      setPosition(state === "home" ? getHomePosition() : getDockPosition());
+    }
+
+    function syncToScroll() {
+      if (isTraveling) return;
+
+      if (window.scrollY > 100 && buddyState === "home") {
+        goDock();
+      } else if (window.scrollY < 30 && buddyState === "docked") {
+        goHome({ greet: false });
+      }
+    }
+
     function handleBuddyPoke() {
       const now = Date.now();
       window.clearTimeout(scrollEmoteTimer);
+      waveHello();
 
       if (isAngry) {
+        window.clearTimeout(waveTimer);
+        portfolioBuddy.classList.remove("is-waving");
         showBuddyMessage(getRandomMessage(angryMessages));
         window.clearTimeout(angryTimer);
         angryTimer = window.setTimeout(() => {
@@ -195,6 +361,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (pokeTimes.length >= 5) {
         pokeTimes = [];
         isAngry = true;
+        window.clearTimeout(waveTimer);
+        portfolioBuddy.classList.remove("is-waving");
         portfolioBuddy.classList.add("is-angry");
         showScrollEmote("💢");
         showBuddyMessage(getRandomMessage(angryMessages));
@@ -209,46 +377,55 @@ document.addEventListener("DOMContentLoaded", () => {
       showScrollEmote();
     }
 
-    const buddyHeight = 74;
-    const dockInset = 24;
-    let lastScrollEmoteAt = 0;
+    function renderLook() {
+      lookFrame = null;
+      const rect = portfolioBuddy.getBoundingClientRect();
 
-    function clamp(value, min, max) {
-      return Math.min(Math.max(value, min), max);
-    }
+      if (!rect.width) return;
 
-    function dockBuddy() {
-      portfolioBuddy.style.left = dockInset + "px";
-      portfolioBuddy.style.top =
-        clamp(
-          window.innerHeight - buddyHeight - dockInset,
-          80,
-          window.innerHeight - buddyHeight - 16
-        ) + "px";
-    }
+      const offsetX =
+        clamp((lookX - (rect.left + rect.width / 2)) / 180, -1, 1) * 1.7;
+      const offsetY =
+        clamp((lookY - (rect.top + rect.height / 2)) / 160, -1, 1) * 1.4;
 
-    function showScrollEmote(emote) {
-      window.clearTimeout(emoteTimer);
-      portfolioBuddy.classList.remove("is-showing-emote");
-      void portfolioBuddy.offsetWidth;
-      buddyEmote.textContent =
-        emote || emotes[emoteIndex++ % emotes.length];
-      portfolioBuddy.classList.add("is-showing-emote");
-
-      emoteTimer = window.setTimeout(() => {
-        portfolioBuddy.classList.remove("is-showing-emote");
-      }, 1000);
+      portfolioBuddy.style.setProperty(
+        "--buddy-look-x",
+        offsetX.toFixed(2) + "px"
+      );
+      portfolioBuddy.style.setProperty(
+        "--buddy-look-y",
+        offsetY.toFixed(2) + "px"
+      );
     }
 
     portfolioBuddy.addEventListener("click", handleBuddyPoke);
 
-    dockBuddy();
+    portfolioBuddy.addEventListener("mouseenter", () => {
+      if (isTraveling || isAngry || reducedMotion.matches) return;
+
+      const now = Date.now();
+      if (now - lastHoverWaveAt < 3500) return;
+
+      lastHoverWaveAt = now;
+      waveHello();
+    });
+
+    portfolioBuddy.classList.add("is-placing");
+    setPosition(getDockPosition());
+    void portfolioBuddy.offsetWidth;
+    portfolioBuddy.classList.remove("is-placing");
+    portfolioBuddy.classList.add("is-docked");
     portfolioBuddy.classList.add("is-ready");
 
-    if (window.innerWidth > 1400) {
-      window.setTimeout(() => showBuddyMessage("Hi! Thanks for visiting."), 600);
+    if (reducedMotion.matches) {
+      placeAt("home");
+      window.setTimeout(() => showBuddyMessage("Hi! Thanks for visiting."), 500);
     } else {
-      window.setTimeout(() => showScrollEmote("✨"), 600);
+      introTimer = window.setTimeout(() => {
+        if (window.scrollY < 30) {
+          goHome({ greet: true });
+        }
+      }, 700);
     }
 
     window.addEventListener(
@@ -256,16 +433,68 @@ document.addEventListener("DOMContentLoaded", () => {
       () => {
         window.clearTimeout(scrollEmoteTimer);
         scrollEmoteTimer = window.setTimeout(() => {
+          if (isTraveling) return;
+
           const now = Date.now();
           if (now - lastScrollEmoteAt < 6000) return;
+
           lastScrollEmoteAt = now;
           showScrollEmote();
         }, 900);
+
+        if (!isTraveling && window.scrollY > 100 && buddyState === "home") {
+          goDock();
+        }
+
+        if (!isTraveling && buddyState === "home") {
+          setPosition(getHomePosition());
+        }
+
+        window.clearTimeout(scrollSettleTimer);
+        scrollSettleTimer = window.setTimeout(syncToScroll, 140);
+
+        if (window.scrollY > 30) {
+          window.clearTimeout(introTimer);
+        }
       },
       { passive: true }
     );
 
-    window.addEventListener("resize", dockBuddy);
+    window.addEventListener("resize", () => {
+      window.clearTimeout(travelTimer);
+      isTraveling = false;
+      portfolioBuddy.classList.remove("is-traveling");
+
+      const state =
+        window.scrollY > 100
+          ? "docked"
+          : window.scrollY < 30
+          ? "home"
+          : buddyState;
+      placeAt(state);
+    });
+
+    if (!reducedMotion.matches) {
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          if (event.pointerType && event.pointerType !== "mouse") return;
+
+          lookX = event.clientX;
+          lookY = event.clientY;
+
+          if (lookFrame === null) {
+            lookFrame = window.requestAnimationFrame(renderLook);
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("mouseleave", () => {
+        portfolioBuddy.style.setProperty("--buddy-look-x", "0px");
+        portfolioBuddy.style.setProperty("--buddy-look-y", "0px");
+      });
+    }
   }
 
   const filterGroup = document.getElementById("certification-filters");
