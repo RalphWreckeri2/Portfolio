@@ -328,12 +328,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "is-bubble-right"
       );
       isTraveling = true;
+      buddyState = state;
       portfolioBuddy.classList.add("is-traveling");
       setPosition(position);
 
       travelTimer = window.setTimeout(() => {
         isTraveling = false;
-        buddyState = state;
         portfolioBuddy.classList.remove("is-traveling");
         portfolioBuddy.classList.toggle("is-home", state === "home");
         portfolioBuddy.classList.toggle("is-docked", state === "docked");
@@ -383,7 +383,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function syncToScroll() {
-      if (isTraveling || isDragging || buddyState === "free") return;
+      if (isTraveling || isDragging) return;
+
+      if (buddyState === "free") {
+        if (window.scrollY > 100) {
+          goDock();
+        } else {
+          goHome({ greet: false });
+        }
+        return;
+      }
 
       if (window.scrollY > 100 && buddyState === "home") {
         goDock();
@@ -534,6 +543,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!dragMoved) {
         if (distance < 5) return;
         dragMoved = true;
+        window.clearTimeout(scrollSettleTimer);
         showScrollEmote("😮");
       }
 
